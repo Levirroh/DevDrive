@@ -1,0 +1,9 @@
+[user]
+	name = your_username
+	email = your_email
+
+[init]
+    defaultBranch = main
+
+[core]
+    editor = code --wait
