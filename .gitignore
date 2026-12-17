@@ -1,0 +1,16 @@
+# Repositórios pessoais
+/projects/*
+!/projects/.gitkeep
+
+# Ferramentas portáteis
+/tools/*
+!/tools/.gitkeep
+
+# Configurações pessoais
+/config/.gitconfig
+
+# Executáveis compilados
+*.exe
+
+# Logs
+*.log
