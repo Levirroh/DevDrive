@@ -1,6 +1,6 @@
 [user]
-	name = your_username
-	email = your_email
+	name = 
+	email = 
 
 [init]
     defaultBranch = main
