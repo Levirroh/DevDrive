@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -31,6 +32,12 @@ func main() {
 }
 
 func verifySetup() {
+	exists, err := fileExists(configPath)
+
+	if !exists {
+		createGitConfig()
+	}
+
 	cmd := exec.Command(
 		gitPath,
 		"config",
@@ -76,6 +83,45 @@ func verifySetup() {
 		gitUsername = strings.TrimSpace(username)
 		gitEmail = strings.TrimSpace(email)
 	}
+}
+
+func createGitConfig() {
+	file := createFile(".gitconfig", "config/")
+
+	_, err := file.WriteString(`
+[user]
+	name = 
+	email = 
+
+[init]
+    defaultBranch = main
+
+[core]
+    editor = code --wait
+	`)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer file.Close()
+}
+
+func createFile(name string, locale string) os.File {
+	file, err := os.Create(locale + name)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return *file
+}
+
+func fileExists(caminho string) (bool, error) {
+	info, err := os.Stat(caminho)
+	if err == nil {
+		return !info.IsDir(), nil
+	}
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	return false, err
 }
 
 func setupGit() {

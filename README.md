@@ -8,4 +8,4 @@ Repositório destinado a um projeto de pendrive responsável por manter e organi
 
 # Gitconfig
 
-- Na pasta `config/`, também é importante que você crie o arquivo .gitconfig, pode preencher ele se quiser (com o seu username ou email), mas pode deixar em branco, que o app vai pedir as informações necessárias. Pode ser usado o gitconfig_example como base para o arquivo `.gitconfig`
+- Não precisa se preocupar! Já está automatizado. Basta iniciar o app e inserir as informações que ele pede.
