@@ -5,3 +5,7 @@ Repositório destinado a um projeto de pendrive responsável por manter e organi
 # Extensão do github pra poder clonar as coisa
 
 - É bem importante que você tenha, dentro da pasta `tools/git`, o arquivo do [Portable Git](https://git-scm.com/install/windows), baixe esse: "Portable ("thumbdrive edition")", extraia o zip, coloque ele inteiro dentro da pasta que mencionei antes. Isso já deve bastar. (Pelo que eu lembro)
+
+# Gitconfig
+
+- Na pasta `config/`, também é importante que você crie o arquivo .gitconfig, pode preencher ele se quiser (com o seu username ou email), mas pode deixar em branco, que o app vai pedir as informações necessárias. Pode ser usado o gitconfig_example como base para o arquivo `.gitconfig`
