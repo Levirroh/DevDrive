@@ -13,17 +13,48 @@ import (
 	"strings"
 )
 
+// PG SQL
+var pgsqlSetup = "E:/DevDrive/tools/pgsql/bin/initdb.exe -D E:/DevDrive/tools/pgsql/data -U postgres -W -E UTF8 -A scram-sha-256"
+var pgsqlStart = "E:/DevDrive/tools/pgsql/bin/pg_ctl -D E:/DevDrive/tools/pgsql/data -l logfile start"
+var pgsqlStatus = "E:/DevDrive/tools/pgsql/bin/pg_ctl -D E:/DevDrive/tools/pgsql/data status"
+var pgsqlStop = "E:/DevDrive/tools/pgsql/bin/pg_ctl -D E:/DevDrive/tools/pgsql/data stop -m fast -w"
+var pgsqlRestart = "E:/DevDrive/tools/pgsql/bin/pg_ctl -D E:/DevDrive/tools/pgsql/data -l logfile restart -m fast -w"
+
+// GITHUB
+var gitConfigPath = "config/.gitconfig"
 var gitPath = "tools/git/cmd/git.exe"
-var configPath = "config/.gitconfig"
-var gitUsername = ""
-var gitEmail = ""
 
 var projects = []Project{}
+var config = DevDriveConfig{}
 
 type Project struct {
-	name     string
-	path     string
-	fileInfo os.FileInfo
+	name      string
+	path      string
+	file_info os.FileInfo
+	config    ProjectConfig
+}
+
+type ProjectConfig struct {
+	db_name string
+	db_port int16
+}
+
+type DevDriveConfig struct {
+	username string
+	git      GitConfig
+	pgsql    PgSQLConfig
+}
+
+type PgSQLConfig struct {
+	port     string
+	url      string
+	username string
+	password string
+}
+
+type GitConfig struct {
+	username string
+	email    string
 }
 
 func main() {
@@ -32,7 +63,15 @@ func main() {
 }
 
 func verifySetup() {
-	exists, err := fileExists(configPath)
+
+	// devDriveSetup()
+	// pqSqlSetup()
+	gitSetup()
+
+}
+
+func gitSetup() {
+	exists, err := fileExists(gitConfigPath)
 
 	if !exists {
 		createGitConfig()
@@ -42,7 +81,7 @@ func verifySetup() {
 		gitPath,
 		"config",
 		"--file",
-		configPath,
+		gitConfigPath,
 		"--get",
 		"user.name",
 	)
@@ -60,7 +99,7 @@ func verifySetup() {
 		gitPath,
 		"config",
 		"--file",
-		configPath,
+		gitConfigPath,
 		"--get",
 		"user.email",
 	)
@@ -80,8 +119,8 @@ func verifySetup() {
 	if strings.TrimSpace(username) == "" || strings.TrimSpace(email) == "" {
 		setupGit()
 	} else {
-		gitUsername = strings.TrimSpace(username)
-		gitEmail = strings.TrimSpace(email)
+		config.git.username = strings.TrimSpace(username)
+		config.git.email = strings.TrimSpace(email)
 	}
 }
 
@@ -139,7 +178,7 @@ func setupGitInfo(username string, email string) {
 		gitPath,
 		"config",
 		"--file",
-		configPath,
+		gitConfigPath,
 		"user.name",
 		username,
 	)
@@ -154,7 +193,7 @@ func setupGitInfo(username string, email string) {
 		gitPath,
 		"config",
 		"--file",
-		configPath,
+		gitConfigPath,
 		"user.email",
 		email,
 	)
@@ -165,8 +204,8 @@ func setupGitInfo(username string, email string) {
 		print(err)
 	}
 
-	gitUsername = username
-	gitEmail = email
+	config.git.username = username
+	config.git.email = email
 }
 
 func loadProjects() {
@@ -187,9 +226,9 @@ func loadProjects() {
 	for _, fileHere := range dirFiles {
 		if fileHere.IsDir() && isGitRepo(fileHere) {
 			foundProjects = append(foundProjects, Project{
-				name:     fileHere.Name(),
-				path:     "projects/" + fileHere.Name(),
-				fileInfo: fileHere,
+				name:      fileHere.Name(),
+				path:      "projects/" + fileHere.Name(),
+				file_info: fileHere,
 			})
 		}
 	}
@@ -337,7 +376,7 @@ func evaluateOtherOptions(input string) bool {
 		}
 
 		if username == "" {
-			username = gitUsername
+			username = config.git.username
 		}
 		cloneRepository(username+"/"+repositoryName, repositoryName)
 		return false
