@@ -1,0 +1,12 @@
+2026-12-27 10:06:49.843 -03 [13144] LOG:  iniciando PostgreSQL 19.0 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit
+2026-12-27 10:06:49.851 -03 [13144] LOG:  escutando no endereço IPv6 "::1", porta 5432
+2026-12-27 10:06:49.943 -03 [13144] LOG:  escutando no endereço IPv4 "127.0.0.1", porta 5432
+2026-12-27 10:06:50.096 -03 [16700] LOG:  sistema de banco de dados foi desligado em 2026-12-27 10:06:32 -03
+2026-12-27 10:06:50.162 -03 [13144] LOG:  sistema de banco de dados está pronto para aceitar conexões
+2026-12-27 10:07:00.786 -03 [13144] LOG:  pedido de desligamento rápido foi recebido
+2026-12-27 10:07:00.795 -03 [13144] LOG:  interrompendo quaisquer transações ativas
+2026-12-27 10:07:00.828 -03 [13144] LOG:  processo trabalhador em segundo plano "logical replication launcher" (PID 4592) terminou com código de retorno 1
+2026-12-27 10:07:00.836 -03 [19044] LOG:  desligando
+2026-12-27 10:07:00.842 -03 [19044] LOG:  checkpoint starting: shutdown fast
+2026-12-27 10:07:00.899 -03 [19044] LOG:  checkpoint complete: shutdown fast: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.003 s, total=0.063 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=0/017E8DD8, redo lsn=0/017E8DD8
+2026-12-27 10:07:01.015 -03 [13144] LOG:  sistema de banco de dados está desligado

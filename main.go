@@ -11,14 +11,16 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+
+	"github.com/joho/godotenv"
 )
 
 // PG SQL
-var pgsqlSetup = "E:/DevDrive/tools/pgsql/bin/initdb.exe -D E:/DevDrive/tools/pgsql/data -U postgres -W -E UTF8 -A scram-sha-256"
-var pgsqlStart = "E:/DevDrive/tools/pgsql/bin/pg_ctl -D E:/DevDrive/tools/pgsql/data -l logfile start"
-var pgsqlStatus = "E:/DevDrive/tools/pgsql/bin/pg_ctl -D E:/DevDrive/tools/pgsql/data status"
-var pgsqlStop = "E:/DevDrive/tools/pgsql/bin/pg_ctl -D E:/DevDrive/tools/pgsql/data stop -m fast -w"
-var pgsqlRestart = "E:/DevDrive/tools/pgsql/bin/pg_ctl -D E:/DevDrive/tools/pgsql/data -l logfile restart -m fast -w"
+var pgsqlSetup = "F:/DevDrive/tools/pgsql/bin/initdb.exe -D F:/DevDrive/tools/pgsql/data -U postgres -W -E UTF8 -A scram-sha-256"
+var pgsqlStart = "F:/DevDrive/tools/pgsql/bin/pg_ctl -D F:/DevDrive/tools/pgsql/data -l logfile start"
+var pgsqlStatus = "F:/DevDrive/tools/pgsql/bin/pg_ctl -D F:/DevDrive/tools/pgsql/data status"
+var pgsqlStop = "F:/DevDrive/tools/pgsql/bin/pg_ctl -D F:/DevDrive/tools/pgsql/data stop -m fast -w"
+var pgsqlRestart = "F:/DevDrive/tools/pgsql/bin/pg_ctl -D F:/DevDrive/tools/pgsql/data -l logfile restart -m fast -w"
 
 // GITHUB
 var gitConfigPath = "config/.gitconfig"
@@ -339,7 +341,18 @@ func cloneRepository(url string, projectName string) {
 		fmt.Printf("Command failed: %v\nOutput: %s\n", err, string(output))
 		return
 	}
-	openRepo(projectName)
+
+	setup := askQuestion("Configurar repositório? [1] - Sim; [Outro] - Não \n", true)
+
+	if setup == "1" {
+		setupRepo(projectName)
+	}
+
+	open := askQuestion("Abrir repositório? [1] - Sim; [Other] - Não \n", true)
+
+	if open == "1" {
+		openRepo(projectName)
+	}
 }
 
 func openRepo(name string) {
@@ -384,4 +397,49 @@ func evaluateOtherOptions(input string) bool {
 		return true
 	}
 	return false
+}
+
+func setupRepo(projectName string) {
+
+	projectPath := "projects/" + projectName
+
+	exampleFile := askQuestion("Há algum arquivo exemplo de configuração? (digite o nome caso possua)", true)
+
+	if exampleFile != "" {
+		exampleEnvPath := filepath.Join(projectPath, exampleFile)
+		setupRepoWithExampleFile(projectName, projectPath, exampleEnvPath)
+	}
+}
+
+func setupRepoWithExampleFile(projectName string, projectPath string, exampleEnvPath string) {
+	envMap, err := godotenv.Read(exampleEnvPath)
+	if err != nil {
+		log.Fatalf("Error reading .env file at %s: %v", exampleEnvPath, err)
+	}
+
+	finalEnv := make(map[string]string)
+
+	createFile(".env", projectPath)
+
+	for key, value := range envMap {
+		fmt.Printf("Variável: %s | Atual: %s\n", key, value)
+
+		newValue := askQuestion("Digite o novo valor (deixe vazio para manter)", true)
+
+		if newValue == "" {
+			newValue = value
+		}
+
+		finalEnv[key] = newValue
+		os.Setenv(key, newValue)
+	}
+
+	targetEnvPath := filepath.Join(projectPath, ".env")
+	err = godotenv.Write(finalEnv, targetEnvPath)
+	if err != nil {
+		log.Fatalf("Error writing .env file at %s: %v", targetEnvPath, err)
+	}
+
+	fmt.Printf("\nArquivo .env criado com sucesso em: %s\n", targetEnvPath)
+
 }
